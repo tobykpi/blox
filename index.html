@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Chat Mockup</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #000;
+      font-family: Arial, Helvetica, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .phone-frame {
+      width: 500px;
+      max-width: 92vw;
+      height: 630px;
+      background: linear-gradient(180deg, #050505 0%, #0b0b10 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 20px 60px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .chat-header {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(180deg, rgba(24,24,31,0.95) 0%, rgba(15,15,20,0.9) 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow: hidden;
+      padding: 22px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 14px;
+      background:
+        radial-gradient(circle at top, rgba(20,20,30,0.35), transparent 35%),
+        linear-gradient(180deg, #030303 0%, #05060a 100%);
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: fadeUp 0.16s ease;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      box-shadow:
+        inset 0 0 14px rgba(255,255,255,0.18),
+        0 0 0 2px rgba(255,255,255,0.03);
+    }
+
+    .avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .avatar img.loaded {
+      opacity: 1;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding-top: 2px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.1;
+      flex-wrap: wrap;
+    }
+
+    .username {
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .time {
+      color: #7f8394;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .text {
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.18;
+      word-break: break-word;
+    }
+
+    .typing-row {
+      padding: 0 18px 10px;
+      color: #b8bcc8;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      flex-shrink: 0;
+      opacity: 0.95;
+    }
+
+    .typing-copy {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .typing-row.hidden {
+      opacity: 0;
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      transform: translateY(1px);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8d8d96;
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .dot:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .chat-input-bar {
+      height: 74px;
+      flex-shrink: 0;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      background: linear-gradient(180deg, rgba(15,15,20,0.98) 0%, rgba(10,10,14,1) 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-btn,
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f0f0f0;
+      font-size: 20px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .input-field {
+      flex: 1;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.035));
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      color: #767b8e;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .send-triangle {
+      width: 0;
+      height: 0;
+      border-left: 14px solid #ffffff;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      margin-left: 3px;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% {
+        opacity: 0.35;
+      }
+      40% {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .phone-frame {
+        width: 100vw;
+        height: 100vh;
+        max-width: 100vw;
+        border-radius: 0;
+      }
+
+      .chat-header {
+        font-size: 20px;
+      }
+
+      .avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 12px;
+      }
+
+      .username {
+        font-size: 16px;
+      }
+
+      .time {
+        font-size: 13px;
+      }
+
+      .text {
+        font-size: 17px;
+      }
+
+      .typing-row {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="chat-header">Roblox Chat</div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="typing-row" id="typingRow">
+      <span class="dots" aria-hidden="true">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </span>
+      <span class="typing-copy">Several people are typing...</span>
+    </div>
+
+    <div class="chat-input-bar">
+      <div class="input-btn">+</div>
+      <div class="input-field">Message...</div>
+      <div class="send-btn">
+        <div class="send-triangle"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById("chatMessages");
+    const typingRow = document.getElementById("typingRow");
+
+    const players = [
+      {
+        name: "xXBrickDealerXx",
+        initials: "XB",
+        colors: ["#0f5c52", "#0a2324"],
+        imageUrl: "roblox pfp 1.webp"
+      },
+      {
+        name: "OopsAllBacon",
+        initials: "OA",
+        colors: ["#ff9752", "#ff5b74"],
+        imageUrl: "roblox pfp 12.png"
+      },
+      {
+        name: "GoldAFK",
+        initials: "GA",
+        colors: ["#8bd7ff", "#4ab4ff"],
+        imageUrl: "roblox pfp 4.png"
+      },
+      {
+        name: "BaddieOn2FPS",
+        initials: "BO",
+        colors: ["#ef9aa1", "#a05aa3"],
+        imageUrl: "roblox pfp 11.png"
+      },
+      {
+        name: "OrbitalRat",
+        initials: "OR",
+        colors: ["#2fe2c1", "#78fff0"],
+        imageUrl: "roblox pfp 8.png"
+      },
+      {
+        name: "LadyBoss",
+        initials: "LB",
+        colors: ["#5d2b77", "#9c57bc"],
+        imageUrl: "roblox pfp 7.png"
+      },
+      {
+        name: "PinkLagspike",
+        initials: "PL",
+        colors: ["#ffce34", "#ff8d2a"],
+        imageUrl: "roblox pfp 10.png"
+      },
+      {
+        name: "MrStealYoBux",
+        initials: "MS",
+        colors: ["#ff9d5f", "#ff6c66"],
+        imageUrl: "roblox pfp 6.png"
+      },
+      {
+        name: "CantBuildLol",
+        initials: "CB",
+        colors: ["#7a4b38", "#3f2219"],
+        imageUrl: "roblox pfp 5.png"
+      },
+      {
+        name: "RespawnAgain",
+        initials: "RA",
+        colors: ["#31a7ff", "#1573ff"],
+        imageUrl: "roblox pfp 6.png"
+      },
+      {
+        name: "HeadEmptyW",
+        initials: "HE",
+        colors: ["#7fd948", "#b6eb67"],
+        imageUrl: "roblox pfp 3.png"
+      },
+      {
+        name: "NoobWithAura",
+        initials: "NA",
+        colors: ["#8aa4ff", "#5d69ef"],
+        imageUrl: "roblox pfp 5.png"
+      },
+      {
+        name: "AuraFarming",
+        initials: "AF",
+        colors: ["#555a63", "#22262d"],
+        imageUrl: "roblox pfp 9.png"
+      },
+      {
+        name: "WiFiOptional",
+        initials: "WO",
+        colors: ["#1f6f70", "#11393f"],
+        imageUrl: "roblox pfp 2.png"
+      }
+    ];
+
+    const messages = [
+      "LOL",
+      "LMAOOOO",
+      "LMFAOOOO",
+      "THIS IS SO FUNNY",
+      "IM CRYINGGG",
+      "IM HOLLERING",
+      "WHY DID HE DO THAT 😭",
+      "SOMEONE CLIP THAT",
+      "I MISSED IT",
+      "STOPPP",
+      "BROOOOO 😭",
+      "NAHHHH 💀",
+      "YO CHILL 😂",
+      "WHAT IS THIS",
+      "I CANT BREATHE",
+      "AINT NO WAYYYY",
+      "IM WEAKKK",
+      "NOOOO 😭",
+      "HELPPP",
+      "BRO SAID 😭"
+    ];
+
+    const velocityProfiles = [
+      { typingMin: 55, typingMax: 105, nextMin: 90, nextMax: 160 },
+      { typingMin: 80, typingMax: 145, nextMin: 140, nextMax: 230 },
+      { typingMin: 110, typingMax: 190, nextMin: 220, nextMax: 340 },
+      { typingMin: 150, typingMax: 240, nextMin: 320, nextMax: 480 }
+    ];
+
+    let burstMessagesRemaining = 0;
+
+    function getRandomPlayer() {
+      return players[Math.floor(Math.random() * players.length)];
+    }
+
+    function getRandomMessage() {
+      return messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getVelocityProfile() {
+      if (burstMessagesRemaining > 0) {
+        burstMessagesRemaining -= 1;
+        return velocityProfiles[0];
+      }
+
+      const roll = Math.random();
+
+      if (roll < 0.18) {
+        burstMessagesRemaining = getRandomInt(1, 3);
+        return velocityProfiles[0];
+      }
+
+      if (roll < 0.56) {
+        return velocityProfiles[1];
+      }
+
+      if (roll < 0.86) {
+        return velocityProfiles[2];
+      }
+
+      return velocityProfiles[3];
+    }
+
+    function getTimeString() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      return `${hours}:${minutes} ${ampm}`;
+    }
+
+    function renderAvatar(avatarEl, player) {
+      avatarEl.dataset.playerName = player.name;
+      avatarEl.style.background = `linear-gradient(135deg, ${player.colors[0]}, ${player.colors[1]})`;
+      avatarEl.textContent = player.initials;
+
+      if (!player.imageUrl) {
+        return;
+      }
+
+      const image = document.createElement("img");
+      image.addEventListener("load", () => {
+        image.classList.add("loaded");
+      }, { once: true });
+      image.addEventListener("error", () => {
+        image.remove();
+      }, { once: true });
+      image.alt = `${player.name} Roblox profile picture`;
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.src = new URL(player.imageUrl, window.location.href).href;
+
+      if (image.complete) {
+        image.classList.add("loaded");
+      }
+
+      avatarEl.appendChild(image);
+    }
+
+    function createMessage(player, text, faded = false) {
+      const row = document.createElement("div");
+      row.className = "message-row";
+
+      if (faded) {
+        row.style.opacity = "0.28";
+      }
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      renderAvatar(avatar, player);
+
+      const content = document.createElement("div");
+      content.className = "msg-content";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const username = document.createElement("span");
+      username.className = "username";
+      username.textContent = player.name;
+
+      const time = document.createElement("span");
+      time.className = "time";
+      time.textContent = getTimeString();
+
+      const body = document.createElement("div");
+      body.className = "text";
+      body.textContent = text;
+
+      meta.appendChild(username);
+      meta.appendChild(time);
+
+      content.appendChild(meta);
+      content.appendChild(body);
+
+      row.appendChild(avatar);
+      row.appendChild(content);
+
+      return row;
+    }
+
+    function seedMessages() {
+      for (let i = 0; i < 7; i++) {
+        const player = getRandomPlayer();
+        const msg = getRandomMessage();
+        const row = createMessage(player, msg, i === 0);
+        chatMessages.appendChild(row);
+      }
+    }
+
+    function scheduleNextMessage(delay = getRandomInt(120, 220)) {
+      setTimeout(addMessage, delay);
+    }
+
+    function addMessage() {
+      typingRow.classList.remove("hidden");
+      const profile = getVelocityProfile();
+      const typer = getRandomPlayer();
+
+      const typingDelay = getRandomInt(profile.typingMin, profile.typingMax);
+
+      setTimeout(() => {
+        const msg = getRandomMessage();
+
+        const row = createMessage(typer, msg);
+        chatMessages.appendChild(row);
+
+        while (chatMessages.children.length > 7) {
+          chatMessages.removeChild(chatMessages.firstChild);
+        }
+
+        const allRows = chatMessages.children;
+        for (let i = 0; i < allRows.length; i++) {
+          allRows[i].style.opacity = i === 0 ? "0.25" : "1";
+        }
+
+        scheduleNextMessage(getRandomInt(profile.nextMin, profile.nextMax));
+      }, typingDelay);
+    }
+
+    seedMessages();
+    scheduleNextMessage(160);
+  </script>
+</body>
+</html>
